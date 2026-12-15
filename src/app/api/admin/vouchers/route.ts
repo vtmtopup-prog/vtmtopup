@@ -103,7 +103,8 @@ export async function PATCH(request: NextRequest) {
     let conflict = false;
 
     const tx = await voucherRef.transaction((current) => {
-      if (current === null) return;
+      if (current === null) return { _probe: true };
+      if (current._probe) return;
       if ((status === "Sold" || status === "Used") && current.status === "Sold") {
         conflict = true;
         return;

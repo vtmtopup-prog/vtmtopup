@@ -125,11 +125,16 @@ export default function OrdersPage() {
   };
 
   const handleApproveAndFulfill = async (order) => {
-    if (order.type === "shell" || order.type === "likes") {
+    if (order.type === "shell" || order.type === "likes" || order.type === "unipin") {
       setFulfillingId(order.id);
       try {
         await updateOrderStatus(order.id, "payment_verified");
-        const endpoint = order.type === "likes" ? "/api/fulfill/likes" : "/api/fulfill/shell";
+        const endpoint =
+          order.type === "likes"
+            ? "/api/fulfill/likes"
+            : order.type === "unipin"
+            ? "/api/fulfill/unipin"
+            : "/api/fulfill/shell";
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -162,7 +167,7 @@ export default function OrdersPage() {
     if (newStatus === "Completed" || newStatus === "payment_verified") {
       await handleApproveAndFulfill(order);
     } else if (newStatus === "Cancelled") {
-      if (order.type === "shell" || order.type === "likes") {
+      if (order.type === "shell" || order.type === "likes" || order.type === "unipin") {
         await updateOrderStatus(order.id, "cancelled");
       } else {
         cancelOrder(order.id, "Cancelled by Admin");
@@ -271,7 +276,7 @@ export default function OrdersPage() {
                               ) : (
                                 <Check className="w-3.5 h-3.5" />
                               )}
-                              {o.type === "shell" || o.type === "likes" ? "Approve & Fulfill" : "Approve"}
+                              {o.type === "shell" || o.type === "likes" || o.type === "unipin" ? "Approve & Fulfill" : "Approve"}
                             </Button>
                             <Button
                               size="sm"

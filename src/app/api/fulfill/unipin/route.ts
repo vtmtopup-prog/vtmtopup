@@ -19,7 +19,8 @@ export async function POST(request: NextRequest) {
 
     let txError = "";
     const txResult = await orderRef.transaction((current) => {
-      if (current === null) {
+      if (current === null) return { _probe: true };
+      if (current._probe) {
         txError = "ORDER_NOT_FOUND";
         return;
       }

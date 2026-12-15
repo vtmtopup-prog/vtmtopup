@@ -55,7 +55,12 @@ export async function dispatchUnipinRedeem(params: {
     code: params.codes.join(","),
   };
   if (mode === "async") {
-    payload.url = cfg?.webhookUrl || params.webhookUrl;
+    const rawWebhook = String(cfg?.webhookUrl || "").trim();
+    const validWebhook =
+      rawWebhook.startsWith("http") && !rawWebhook.includes("api.teamnano.top")
+        ? rawWebhook
+        : params.webhookUrl;
+    payload.url = validWebhook;
   }
 
   try {

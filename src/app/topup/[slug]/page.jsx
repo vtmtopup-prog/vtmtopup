@@ -40,6 +40,8 @@ export default function TopUpPage() {
   const [selectedOption, setSelectedOption] = useState(undefined);
   const [selectedPayment, setSelectedPayment] = useState("wallet");
   const [playerId, setPlayerId] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [submittingUnipin, setSubmittingUnipin] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
@@ -54,6 +56,10 @@ export default function TopUpPage() {
     category: "Game / Top up",
     rechargeOptions: [],
   };
+
+  const isUnipin =
+    slug === "unipin-voucher-bd" ||
+    String(product.category || "").toUpperCase().includes("VOUCHER");
   const formatPriceDisplay = (priceStr) => {
     if (!priceStr) return "";
     const num = priceStr.replace(/[^0-9.]/g, "");
@@ -96,8 +102,12 @@ export default function TopUpPage() {
     }
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     setErrorMsg("");
+    if (isUnipin) {
+      setErrorMsg("UniPin Voucher সার্ভিসটি সাময়িকভাবে বন্ধ রাখা হয়েছে।");
+      return;
+    }
     if (!selectedOption) {
       setErrorMsg("দয়া করে ধাপ ১ থেকে একটি রিচার্জ অপশন নির্বাচন করুন");
       return;
@@ -106,21 +116,45 @@ export default function TopUpPage() {
       setErrorMsg("দয়া করে ধাপ ২ এ আপনার গেম আইডি (Player UID) প্রদান করুন");
       return;
     }
+
     const optObj = (product.rechargeOptions || []).find((o) => o.id === selectedOption);
-    const amountVal = Number(selectedPrice) || 0;
-    const diamondsNum = parseInt(optObj?.name?.match(/\d+/)?.[0] || "100", 10);
+    const unitPrice = Number(selectedPrice) || 0;
 
-    const order = createOrder({
-      item: `${product.name} - ${optObj?.name || ""}`,
-      amount: amountVal,
-      diamondsCount: diamondsNum,
-      uid: playerId.trim(),
-      phone: currentUser?.phone || "01700-000000",
-      method: selectedPayment === "wallet" ? "Wallet Balance" : "Instant Pay (Auto)",
-      trxId: `TRX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
-    });
-
-    setPlacedOrder(order);
+    setSubmittingUnipin(true);
+    try {
+      const res = await fetch("/api/orders/instant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug,
+          productName: product.name,
+          packageName: optObj?.name || product.name,
+          qty: 1,
+          amount: unitPrice,
+          playerId: playerId.trim(),
+          paymentMethod: selectedPayment === "wallet" ? "Wallet Balance" : "Instant Pay (Auto)",
+          userId: currentUser?.id || "guest",
+          userName: currentUser?.name || "Customer",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.message || "অর্ডার সম্পন্ন করা যায়নি।");
+        return;
+      }
+      setPlacedOrder({
+        id: data.orderId,
+        item: `${product.name} - ${optObj?.name || ""}`,
+        amount: unitPrice,
+        uid: playerId.trim(),
+        status: data.deliveryStatus || "Processing",
+        message: data.message,
+      });
+    } catch {
+      setErrorMsg("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।");
+    } finally {
+      setSubmittingUnipin(false);
+    }
   };
   return (
     <div className="flex flex-col min-h-screen text-foreground">
@@ -154,6 +188,11 @@ export default function TopUpPage() {
       </header>
 
       <main className="flex-grow container mx-auto p-2 space-y-4 pb-32">
+        {isUnipin && (
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-sm font-semibold text-center">
+            ⚠️ UniPin Voucher-এর সব কার্যক্রম সাময়িকভাবে বন্ধ রাখা হয়েছে।
+          </div>
+        )}
         <Card className="overflow-hidden bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
           <CardContent className="p-2 flex items-center gap-4">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-900 shrink-0 flex items-center justify-center border border-slate-200 dark:border-slate-800">
@@ -178,13 +217,20 @@ export default function TopUpPage() {
 
         <Card className="bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
           <CardHeader className="pb-3 pt-4 sm:pt-5 px-4 sm:px-5">
-            <CardTitle className="flex items-center">
-              <span className="bg-[#7132c7] text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0">
-                1
-              </span>
-              <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
-                Select Recharge
-              </span>
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center">
+                <span className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}>
+                  1
+                </span>
+                <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
+                  {isUnipin ? "রিচার্জ নির্বাচন করুন" : "Select Recharge"}
+                </span>
+              </div>
+              {isUnipin && (
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  0 কয়েন জিতুন 🪙
+                </span>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-2 sm:px-2 pb-5 pt-0">
@@ -195,33 +241,39 @@ export default function TopUpPage() {
             >
               {(product.rechargeOptions || []).map((option) => {
                 const isSelected = selectedOption === option.id;
+                const activeClasses = isUnipin
+                  ? "border-orange-400 ring-1 ring-orange-400 bg-orange-50/40 dark:bg-orange-950/20 shadow-sm"
+                  : "border-[#7132c7] ring-1 ring-[#7132c7] bg-purple-50/30 dark:bg-purple-950/20 shadow-sm";
+                const dotClasses = isUnipin
+                  ? "bg-orange-500 ring-2 ring-orange-200 dark:ring-orange-900"
+                  : "bg-[#7132c7] ring-2 ring-purple-200 dark:ring-purple-900";
+                const priceClasses = isUnipin
+                  ? "font-bold text-emerald-700 dark:text-emerald-400 text-xs sm:text-sm shrink-0 ml-1.5"
+                  : "font-bold text-[#7132c7] dark:text-purple-400 text-xs sm:text-sm shrink-0 ml-1.5";
                 return (
                   <Label
                     key={option.id}
                     htmlFor={option.id}
                     className={`relative flex items-center justify-between py-2.5 px-2.5 sm:px-3.5 rounded-xl border cursor-pointer transition-all duration-150 ${
                       isSelected
-                        ? "border-[#7132c7] ring-1 ring-[#7132c7] bg-purple-50/30 dark:bg-purple-950/20 shadow-sm"
+                        ? activeClasses
                         : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-card hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      {/* Left circular radio indicator */}
                       <span
                         className={`w-2 h-2 rounded-full shrink-0 transition-colors ${
                           isSelected
-                            ? "bg-[#7132c7] ring-2 ring-purple-200 dark:ring-purple-900"
+                            ? dotClasses
                             : "bg-slate-300 dark:bg-slate-700"
                         }`}
                       />
-                      {/* Middle Option name */}
                       <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 leading-tight">
                         {option.name}
                       </span>
                     </div>
 
-                    {/* Right Purple Price */}
-                    <span className="font-bold text-[#7132c7] dark:text-purple-400 text-xs sm:text-sm shrink-0 ml-1.5">
+                    <span className={priceClasses}>
                       {formatPriceDisplay(option.price)}
                     </span>
 
@@ -250,21 +302,54 @@ export default function TopUpPage() {
         <Card className="bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
           <CardHeader className="pb-3 pt-4 sm:pt-5 px-4 sm:px-5">
             <CardTitle className="flex items-center">
-              <span className="bg-[#7132c7] text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0">
+              <span className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}>
                 2
               </span>
               <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
-                Account Info
+                {isUnipin ? "অ্যাকাউন্ট তথ্য" : "Account Info"}
               </span>
             </CardTitle>
           </CardHeader>
           <CardContent className="font-bangla space-y-4 px-4 sm:px-5 pb-5 pt-0">
+            {isUnipin && (
+              <div className="space-y-2">
+                <Label className="text-slate-700 dark:text-slate-300 font-semibold text-sm">
+                  Quantity
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={10}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+                    className="flex-1 h-11 rounded-xl border-slate-200 dark:border-slate-800 font-bold text-sm"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="h-11 w-12 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-lg font-bold"
+                  >
+                    -
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                    className="h-11 w-12 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-lg font-bold"
+                  >
+                    +
+                  </Button>
+                </div>
+              </div>
+            )}
             <div>
               <Label
                 htmlFor="game-id"
                 className="text-slate-700 dark:text-slate-300 font-medium"
               >
-                এখানে গেমের আইডি কোড দিন
+                {isUnipin
+                  ? "Player UID দিন (অটো রিডিমের জন্য)"
+                  : "এখানে গেমের আইডি কোড দিন"}
               </Label>
               <div className="flex flex-col gap-2 mt-1.5">
                 <Input
@@ -311,11 +396,11 @@ export default function TopUpPage() {
         <Card className="bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
           <CardHeader className="pb-3 pt-4 sm:pt-5 px-4 sm:px-5">
             <CardTitle className="flex items-center">
-              <span className="bg-[#7132c7] text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0">
+              <span className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}>
                 3
               </span>
               <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
-                Select one option
+                {isUnipin ? "পেমেন্ট পদ্ধতি" : "Select one option"}
               </span>
             </CardTitle>
           </CardHeader>

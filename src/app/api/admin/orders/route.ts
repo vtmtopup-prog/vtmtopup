@@ -40,7 +40,8 @@ export async function PATCH(request: NextRequest) {
     const orderRef = db.ref(`orders/${orderId}`);
 
     const txResult = await orderRef.transaction((current) => {
-      if (current === null) return; // Not found
+      if (current === null) return { _probe: true };
+      if (current._probe) return;
       const timeline = Array.isArray(current.timeline) ? [...current.timeline] : [];
       timeline.push({
         status: nextStatus || current.status,
