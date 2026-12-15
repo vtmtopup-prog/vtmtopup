@@ -1,0 +1,98 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "products": {
+      ".read": true,
+      ".write": false
+    },
+    "categories": {
+      ".read": true,
+      ".write": false
+    },
+    "offers": {
+      ".read": true,
+      ".write": false
+    },
+    "freeFireCards": {
+      ".read": true,
+      ".write": false
+    },
+    "diamondPackages": {
+      ".read": true,
+      ".write": false
+    },
+    "siteSettings": {
+      ".read": true,
+      ".write": false
+    },
+
+    "apiSettings": {
+      ".read": false,
+      ".write": false
+    },
+    "providerLogs": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["createdAt", "orderId"]
+    },
+    "webhookEvents": {
+      ".read": false,
+      ".write": false
+    },
+    "vouchers": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["code", "status", "createdAt"]
+    },
+    "admins": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["email"]
+    },
+    "activityLogs": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["timestamp"]
+    },
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!data.exists() ? newData.child('balance').val() === 0 : newData.child('balance').val() === data.child('balance').val())"
+      }
+    },
+
+    "wallets": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+
+    "orders": {
+      ".indexOn": ["userId", "createdAt", "status"],
+      "$orderId": {
+        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending_payment') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'pending_payment' && newData.child('status').val() === 'pending_verification'))"
+      }
+    },
+
+    "addMoneyRequests": {
+      ".indexOn": ["userId", "createdAt"],
+      "$reqId": {
+        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'Pending'"
+      }
+    },
+
+    "transactions": {
+      ".indexOn": ["userId", "createdAt"],
+      "$txId": {
+        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".write": false
+      }
+    }
+  }
+}
