@@ -4,27 +4,27 @@
     ".write": false,
 
     "products": {
-      ".read": true,
+      ".read": "now < 1829123201542",
       ".write": false
     },
     "categories": {
-      ".read": true,
+      ".read": "now < 1829123201542",
       ".write": false
     },
     "offers": {
-      ".read": true,
+      ".read": "now < 1829123201542",
       ".write": false
     },
     "freeFireCards": {
-      ".read": true,
+      ".read": "now < 1829123201542",
       ".write": false
     },
     "diamondPackages": {
-      ".read": true,
+      ".read": "now < 1829123201542",
       ".write": false
     },
     "siteSettings": {
-      ".read": true,
+      ".read": "now < 1829123201542",
       ".write": false
     },
 
@@ -59,14 +59,14 @@
 
     "users": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && (!data.exists() ? newData.child('balance').val() === 0 : newData.child('balance').val() === data.child('balance').val())"
+        ".read": "now < 1829123201542 && auth != null && auth.uid === $uid",
+        ".write": "now < 1829123201542 && auth != null && auth.uid === $uid && (!data.exists() ? newData.child('balance').val() === 0 : newData.child('balance').val() === data.child('balance').val())"
       }
     },
 
     "wallets": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
+        ".read": "now < 1829123201542 && auth != null && auth.uid === $uid",
         ".write": false
       }
     },
@@ -74,23 +74,23 @@
     "orders": {
       ".indexOn": ["userId", "createdAt", "status"],
       "$orderId": {
-        ".read": "auth != null && data.child('userId').val() === auth.uid",
-        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending_payment') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'pending_payment' && newData.child('status').val() === 'pending_verification'))"
+        ".read": "now < 1829123201542 && auth != null && data.child('userId').val() === auth.uid",
+        ".write": "now < 1829123201542 && auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending_payment') || (data.exists() && data.child('userId').val() === auth.uid && data.child('status').val() === 'pending_payment' && newData.child('status').val() === 'pending_verification'))"
       }
     },
 
     "addMoneyRequests": {
       ".indexOn": ["userId", "createdAt"],
       "$reqId": {
-        ".read": "auth != null && data.child('userId').val() === auth.uid",
-        ".write": "auth != null && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'Pending'"
+        ".read": "now < 1829123201542 && auth != null && data.child('userId').val() === auth.uid",
+        ".write": "now < 1829123201542 && auth != null && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'Pending'"
       }
     },
 
     "transactions": {
       ".indexOn": ["userId", "createdAt"],
       "$txId": {
-        ".read": "auth != null && data.child('userId').val() === auth.uid",
+        ".read": "now < 1829123201542 && auth != null && data.child('userId').val() === auth.uid",
         ".write": false
       }
     }

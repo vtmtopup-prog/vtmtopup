@@ -173,24 +173,9 @@ export default function CatalogPage() {
             </TabsTrigger>
           </TabsList>
 
-          {activeTab === "topup" && (
-            <Button size="sm" onClick={openAddProd} className="h-8 text-xs gap-1.5">
-              <Plus className="w-3.5 h-3.5" />
-              Add Game / Product
-            </Button>
-          )}
-          {activeTab === "special-offers" && (
-            <Button size="sm" onClick={openAddOffer} className="h-8 text-xs gap-1.5">
-              <Plus className="w-3.5 h-3.5" />
-              Add Friday Offer
-            </Button>
-          )}
-          {activeTab === "ff-products" && (
-            <Button size="sm" onClick={openAddFF} className="h-8 text-xs gap-1.5">
-              <Plus className="w-3.5 h-3.5" />
-              Add Free Fire Card
-            </Button>
-          )}
+          <span className="text-xs font-medium text-muted-foreground">
+            Edit-only mode: select &ldquo;Edit Packages&rdquo; to update prices
+          </span>
         </div>
 
         {/* ─── TAB 1: TopUp Games & Products ─────────────────────────────────── */}
@@ -243,9 +228,6 @@ export default function CatalogPage() {
                                 Edit Packages
                               </Button>
                             </Link>
-                            <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={() => openEditProd(p)}>
-                              <Pencil className="w-3.5 h-3.5" />
-                            </Button>
                             <Button
                               size="sm"
                               variant="ghost"
@@ -254,14 +236,6 @@ export default function CatalogPage() {
                               title={p.active !== false ? "Hide from Store" : "Show on Store"}
                             >
                               {p.active !== false ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
-                              onClick={() => setProdDeleteSlug(p.slug)}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
                             </Button>
                           </div>
                         </td>

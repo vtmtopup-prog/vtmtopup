@@ -6,69 +6,30 @@ function safeKey(raw: string) {
   return raw.replace(/^\/+/, "").replace(/[.#$\[\]\/]/g, "-").trim();
 }
 
+// Creating new catalog pages/products is disabled (Edit-only pricing mode)
 export async function POST(request: NextRequest) {
-  const { admin, error } = await requireAdmin(request, "products.write");
-  if (error || !admin) return error!;
+  const { error } = await requireAdmin(request, "products.write");
+  if (error) return error;
+  return NextResponse.json(
+    {
+      status: false,
+      message: "Adding new products or pages is disabled. Only existing package prices can be edited.",
+    },
+    { status: 403 }
+  );
+}
 
-  try {
-    const body = await request.json().catch(() => null);
-    const type = String(body?.type || "");
-    const data = body?.data || {};
-    const db = getAdminDb();
-
-    if (type === "topup") {
-      const slug = safeKey(String(data.slug || ""));
-      if (!slug || !data.name) {
-        return NextResponse.json({ status: false, message: "Name and slug are required." }, { status: 400 });
-      }
-      await db.ref(`products/${slug}`).set({
-        name: data.name,
-        slug,
-        image: data.image || "",
-        category: data.category || "Game / Top up",
-        active: data.active !== false,
-        rechargeOptions: Array.isArray(data.rechargeOptions) ? data.rechargeOptions : [],
-        updatedAt: ServerValue.TIMESTAMP,
-      });
-      await writeAuditLog(admin.name, admin.email, "PRODUCT_SAVED", `Saved product ${data.name} (${slug})`, "success");
-      return NextResponse.json({ status: true, key: slug });
-    }
-
-    if (type === "offer") {
-      const id = safeKey(String(data.id || `so-${Date.now()}`));
-      await db.ref(`offers/${id}`).set({
-        id,
-        name: data.name || "",
-        slug: safeKey(String(data.slug || "")),
-        image: data.image || "",
-        category: "special-offers",
-        active: data.active !== false,
-        updatedAt: ServerValue.TIMESTAMP,
-      });
-      await writeAuditLog(admin.name, admin.email, "OFFER_SAVED", `Saved offer ${data.name}`, "success");
-      return NextResponse.json({ status: true, key: id });
-    }
-
-    if (type === "ff") {
-      const id = safeKey(String(data.id || `ff-${Date.now()}`));
-      await db.ref(`freeFireCards/${id}`).set({
-        id,
-        name: data.name || "",
-        slug: safeKey(String(data.slug || "")),
-        image: data.image || "",
-        category: "free-fire",
-        active: data.active !== false,
-        updatedAt: ServerValue.TIMESTAMP,
-      });
-      await writeAuditLog(admin.name, admin.email, "FF_CARD_SAVED", `Saved FF card ${data.name}`, "success");
-      return NextResponse.json({ status: true, key: id });
-    }
-
-    return NextResponse.json({ status: false, message: "Invalid catalog type." }, { status: 400 });
-  } catch (err) {
-    console.error("[ADMIN_CATALOG_POST] Error:", err);
-    return NextResponse.json({ status: false, message: "Failed to save catalog item." }, { status: 500 });
-  }
+// Deleting existing catalog pages/products is disabled
+export async function DELETE(request: NextRequest) {
+  const { error } = await requireAdmin(request, "products.write");
+  if (error) return error;
+  return NextResponse.json(
+    {
+      status: false,
+      message: "Deleting products or pages is disabled.",
+    },
+    { status: 403 }
+  );
 }
 
 export async function PATCH(request: NextRequest) {
@@ -96,46 +57,42 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ status: false, message: "Invalid catalog type." }, { status: 400 });
     }
 
-    await db.ref(path).update({
-      ...updates,
-      updatedAt: ServerValue.TIMESTAMP,
-    });
+    const snap = await db.ref(path).get();
+    if (!snap.exists()) {
+      return NextResponse.json(
+        { status: false, message: "Item not found. Creating new items is disabled." },
+        { status: 404 }
+      );
+    }
 
-    await writeAuditLog(admin.name, admin.email, "CATALOG_UPDATED", `Updated ${path}`, "info");
+    const existing = snap.val() || {};
+    const sanitizedUpdates: Record<string, any> = {
+      updatedAt: ServerValue.TIMESTAMP,
+    };
+
+    if (typeof updates.active === "boolean") {
+      sanitizedUpdates.active = updates.active;
+    }
+
+    // For topup products, only allow updating prices of EXISTING rechargeOptions (no adding/removing options)
+    if (type === "topup" && Array.isArray(updates.rechargeOptions)) {
+      const existingOpts = Array.isArray(existing.rechargeOptions) ? existing.rechargeOptions : [];
+      const incomingById = new Map<string, any>(
+        updates.rechargeOptions.map((o: any) => [String(o?.id || ""), o])
+      );
+      sanitizedUpdates.rechargeOptions = existingOpts.map((orig: any) => {
+        const next = incomingById.get(String(orig.id));
+        if (!next || next.price === undefined) return orig;
+        return { ...orig, price: String(next.price).trim() };
+      });
+    }
+
+    await db.ref(path).update(sanitizedUpdates);
+
+    await writeAuditLog(admin.name, admin.email, "CATALOG_PRICE_UPDATED", `Updated ${path}`, "info");
     return NextResponse.json({ status: true });
   } catch (err) {
     console.error("[ADMIN_CATALOG_PATCH] Error:", err);
     return NextResponse.json({ status: false, message: "Failed to update catalog item." }, { status: 500 });
-  }
-}
-
-export async function DELETE(request: NextRequest) {
-  const { admin, error } = await requireAdmin(request, "products.write");
-  if (error || !admin) return error!;
-
-  try {
-    const type = request.nextUrl.searchParams.get("type") || "";
-    const key = safeKey(request.nextUrl.searchParams.get("key") || "");
-    if (!key) {
-      return NextResponse.json({ status: false, message: "Missing key." }, { status: 400 });
-    }
-
-    const db = getAdminDb();
-    const pathMap: Record<string, string> = {
-      topup: `products/${key}`,
-      offer: `offers/${key}`,
-      ff: `freeFireCards/${key}`,
-    };
-    const path = pathMap[type];
-    if (!path) {
-      return NextResponse.json({ status: false, message: "Invalid catalog type." }, { status: 400 });
-    }
-
-    await db.ref(path).remove();
-    await writeAuditLog(admin.name, admin.email, "CATALOG_DELETED", `Deleted ${path}`, "warning");
-    return NextResponse.json({ status: true });
-  } catch (err) {
-    console.error("[ADMIN_CATALOG_DELETE] Error:", err);
-    return NextResponse.json({ status: false, message: "Failed to delete catalog item." }, { status: 500 });
   }
 }

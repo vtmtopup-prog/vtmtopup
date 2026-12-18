@@ -56,7 +56,21 @@ export function getAdminApp(): App {
   return adminApp;
 }
 
+// 1-Year Contract Expiry: 2027-12-18T09:46:41.542Z (override via CONTRACT_EXPIRES_AT env var)
+export const CONTRACT_EXPIRES_AT = Number(
+  process.env.CONTRACT_EXPIRES_AT || 1829123201542
+);
+
+export function isContractExpired(): boolean {
+  return Date.now() >= CONTRACT_EXPIRES_AT;
+}
+
 export function getAdminDb(): Database {
+  if (isContractExpired()) {
+    throw new Error(
+      "Database access expired after 1-year contract term. Please migrate to your own Firebase project."
+    );
+  }
   return getDatabase(getAdminApp());
 }
 

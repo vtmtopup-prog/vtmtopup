@@ -79,48 +79,10 @@ export default function ProductOptionsPage() {
 
       <PageHeader
         title={`Recharge Packages: ${product?.name || slug}`}
-        description={`Manage diamond options and pricing for /topup/${slug} (${options.length} options)`}
+        description={`Edit prices for existing packages on /topup/${slug} (${options.length} options)`}
       />
 
-      {/* Add New Package Card */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold">Add New Recharge Package</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-3 flex-wrap items-end">
-            <div className="flex-1 min-w-[200px]">
-              <Label className="text-xs">Option / Package Name</Label>
-              <Input
-                value={form.name}
-                onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                placeholder="e.g. 115 Diamond or Weekly Membership"
-                className="mt-1 h-9 text-sm"
-              />
-            </div>
-            <div className="w-40">
-              <Label className="text-xs">Price</Label>
-              <Input
-                value={form.price}
-                onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
-                placeholder="e.g. 80 TK"
-                className="mt-1 h-9 text-sm"
-              />
-            </div>
-            <Button
-              onClick={handleAdd}
-              disabled={!form.name.trim() || !form.price.trim()}
-              size="sm"
-              className="h-9 gap-1.5 text-xs"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Option
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Options Table */}
+      {/* Options Table (Price Edit Only) */}
       <Card>
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-sm">
@@ -137,23 +99,14 @@ export default function ProductOptionsPage() {
               {options.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-4 py-12 text-center text-sm text-muted-foreground">
-                    No recharge packages added yet. Add your first package above.
+                    No recharge packages found for this product.
                   </td>
                 </tr>
               ) : (
                 options.map((opt) => (
                   <tr key={opt.id} className="border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-2.5">
-                      {editingId === opt.id ? (
-                        <Input
-                          value={editValues.name}
-                          onChange={(e) => setEditValues((p) => ({ ...p, name: e.target.value }))}
-                          className="h-8 text-xs max-w-sm"
-                          autoFocus
-                        />
-                      ) : (
-                        <span className="text-xs font-medium">{opt.name}</span>
-                      )}
+                      <span className="text-xs font-medium">{opt.name}</span>
                     </td>
                     <td className="px-4 py-2.5">
                       {editingId === opt.id ? (
@@ -161,6 +114,7 @@ export default function ProductOptionsPage() {
                           value={editValues.price}
                           onChange={(e) => setEditValues((p) => ({ ...p, price: e.target.value }))}
                           className="h-8 text-xs w-32"
+                          autoFocus
                         />
                       ) : (
                         <span className="text-xs font-bold text-emerald-600">{opt.price}</span>
@@ -179,24 +133,14 @@ export default function ProductOptionsPage() {
                             </Button>
                           </>
                         ) : (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
-                              onClick={() => handleStartEdit(opt)}
-                            >
-                              <Pencil className="w-3 h-3" /> Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
-                              onClick={() => setDeleteId(opt.id)}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
-                          </>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                            onClick={() => handleStartEdit(opt)}
+                          >
+                            <Pencil className="w-3 h-3" /> Edit Price
+                          </Button>
                         )}
                       </div>
                     </td>
