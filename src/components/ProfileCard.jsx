@@ -5,6 +5,17 @@ import { useApp } from "@/context/AppContext";
 import { LogOut, User, Gem } from "lucide-react";
 import Link from "next/link";
 
+function formatShortUserId(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "VTM-000000";
+  if (/^(USR|VTM)-\d{3,6}$/i.test(s) || s.length <= 10) return s;
+  let hash = 0;
+  for (let i = 0; i < s.length; i++) {
+    hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+  }
+  return `VTM-${String((hash % 900000) + 100000)}`;
+}
+
 export default function ProfileCard() {
   const { user, logout } = useAuth();
   const { currentUser } = useApp();
@@ -15,7 +26,9 @@ export default function ProfileCard() {
   const email = activeUser?.email || "abidujjamanharis@gmail.com";
   const avatarUrl = activeUser?.avatar || activeUser?.photoURL || null;
   const joinDate = activeUser?.joinDate || "Member since 31 July, 2026";
-  const userId = activeUser?.id || activeUser?.userId || (activeUser?.uid ? activeUser.uid.slice(0, 4) : "8938");
+  const userId = formatShortUserId(
+    activeUser?.shortId || activeUser?.id || activeUser?.userId || activeUser?.uid
+  );
   const lifetimeSpend = typeof activeUser?.lifetimeSpend === "number" ? `৳${activeUser.lifetimeSpend.toLocaleString()}` : (activeUser?.lifetimeSpend ?? "৳12,500");
   const balance = typeof activeUser?.balance === "number" ? `৳${activeUser.balance.toLocaleString()}` : (activeUser?.balance ?? "৳850");
   const diamonds = typeof activeUser?.diamonds === "number" ? `${activeUser.diamonds.toLocaleString()}` : (activeUser?.diamonds ?? "4,200");

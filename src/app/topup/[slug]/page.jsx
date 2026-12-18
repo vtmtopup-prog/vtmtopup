@@ -581,21 +581,103 @@ export default function TopUpPage() {
         <Card className="bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 font-bangla">
           <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
             <CardTitle className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
-              Rules & Conditions
+              {slug === "ff-id-like" ? "📋 Rules & Conditions" : "Rules & Conditions"}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-md sm:text-md text-slate-600 dark:text-slate-300 px-4 sm:px-5 pb-5">
-            <p>💎 VTM TOP UP — Diamond Top-Up Rules</p>
-            <p>📋 Rules & Conditions</p>
-            <p>
-              ⦿ Order কমপ্লিট হওয়ার পরেও আইডিতে ডাইমন্ড না গেলে চেক করার জন্য ID
-              Pass দিতে হবে
-            </p>
-            <p>
-              ⦿ অর্ডার Cancel হলে কি কারণে তা Cancel হয়েছে তা অর্ডার হিস্টোরিতে
-              দেওয়া থাকে অনুগ্রহ পূর্বক দেখে পুনরায় সঠিক তথ্য দিয়ে অর্ডার
-              করবেন।
-            </p>
+          <CardContent className="space-y-2.5 text-sm text-slate-600 dark:text-slate-300 px-4 sm:px-5 pb-5 leading-relaxed">
+            {slug === "level-up-pass" ? (
+              <>
+                <p>◉ আপনার Free Fire ID-এর বর্তমান লেভেল অনুযায়ী Level Up Pass অর্ডার করুন।</p>
+                <p>◉ Level 6 থেকে Level 30 পর্যন্ত মোট ৬টি Level Up Pass নিতে পারবেন। প্রতিটি লেভেলে নির্ধারিত ডায়মন্ড পাবেন।</p>
+                <p>◉ চাইলে একবারেই সম্পূর্ণ Level Up Pass প্যাকেজ নিতে পারবেন।</p>
+
+                <p className="font-bold text-slate-800 dark:text-slate-100 pt-2">বিশেষ দ্রষ্টব্য:</p>
+                <p>Level Up Pass-এর ডায়মন্ডগুলো অটোমেটিকভাবে Claim হবে না। গেমের VAULT অপশনে গিয়ে Others সেকশন থেকে ডায়মন্ড Claim করতে পারবেন। ✅</p>
+
+                <p className="font-bold text-slate-800 dark:text-slate-100 pt-2">ডায়মন্ডের পরিমাণ:</p>
+                <p>Level 6 – ১২০ ডায়মন্ড।</p>
+                <p>Level 10 – ২০০ ডায়মন্ড।</p>
+                <p>Level 10 থেকে 25 – প্রতি প্যাকে ২০০ ডায়মন্ড।</p>
+                <p>Level 30 – ৩৫০ ডায়মন্ড।</p>
+                <p>Full Level Pass – মোট ১,২৭০ ডায়মন্ড।</p>
+
+                <p className="pt-1">
+                  <strong>শর্ত:</strong> Full Level Pass নিতে হলে আপনার ID-তে Level Pass থাকার প্রয়োজনীয় শর্ত পূরণ করতে হবে। আগে নেওয়া থাকলে পুনরায় এই সুবিধা পাবেন না।
+                </p>
+
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-3 mt-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <p>★ VTM TOP UP ™</p>
+                  <p>★ Your Trusted Top-Up Partner | Ⓕ</p>
+                </div>
+              </>
+            ) : slug === "free-fire-topup-bd" || slug === "weekly-monthly-offer" || slug === "weekly-lite-bd-server" ? (
+              <>
+                <p>১. শুধুমাত্র বাংলাদেশ সার্ভারের Free Fire ID-তে টপ-আপ করা যাবে।</p>
+                <p>২. অর্ডার করার সময় সঠিক Player ID প্রদান করুন। ভুল ID-এর কারণে ডায়মন্ড অন্য অ্যাকাউন্টে চলে গেলে কর্তৃপক্ষ দায়ী থাকবে না।</p>
+                <p>৩. অর্ডার সম্পন্ন হওয়ার পরও ডায়মন্ড না পেলে Order ID ও Player ID দিয়ে আমাদের Support Team-এ যোগাযোগ করুন।</p>
+                <p>৪. অর্ডার Cancel হলে Order History থেকে বাতিলের কারণ দেখে প্রয়োজনীয় সংশোধন করে আবার অর্ডার করুন।</p>
+                <p>৫. আপনার অ্যাকাউন্টের Password বা OTP কারও সঙ্গে শেয়ার করবেন না।</p>
+
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-3 mt-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <p>★ VTM TOP UP ™</p>
+                  <p>★ Your Trusted Top-Up Partner | Ⓕ</p>
+                </div>
+              </>
+            ) : slug === "indonesia-server-uid" ? (
+              <>
+                <p>১. শুধুমাত্র 🇮🇩 Indonesia 🇮🇩 সার্ভারের Free Fire ID-তে টপ-আপ করা যাবে।</p>
+                <p>২. অর্ডার করার সময় সঠিক Player ID প্রদান করুন। ভুল ID-এর কারণে ডায়মন্ড অন্য অ্যাকাউন্টে চলে গেলে কর্তৃপক্ষ দায়ী থাকবে না।</p>
+                <p>৩. অর্ডার সম্পন্ন হওয়ার পরও ডায়মন্ড না পেলে Order ID ও Player ID দিয়ে আমাদের Support Team-এ যোগাযোগ করুন।</p>
+                <p>৪. অর্ডার Cancel হলে Order History থেকে বাতিলের কারণ দেখে প্রয়োজনীয় সংশোধন করে আবার অর্ডার করুন।</p>
+                <p>৫. আপনার অ্যাকাউন্টের Password বা OTP কারও সঙ্গে শেয়ার করবেন না।</p>
+
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-3 mt-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <p>★ VTM TOP UP ™</p>
+                  <p>★ Your Trusted Top-Up Partner | Ⓕ</p>
+                </div>
+              </>
+            ) : slug === "ff-id-like" ? (
+              <>
+                <p className="font-bold text-slate-800 dark:text-slate-100">
+                  Free Fire Like Reward & Price List
+                </p>
+                <p className="text-slate-400">━━━━━━━━━━━━━━━━━━</p>
+                <p>🎯 100 Likes ✅ সর্বমোট লাইক: 100 Likes ⏱️ ডেলিভারি: Instant √</p>
+                <p>🎯 200 Likes ✅ সর্বমোট লাইক: 200 Likes ⏱️ ডেলিভারি: Instant √</p>
+                <p>🎯 100 Likes × 3 Days ✅ সর্বমোট লাইক: 300 Likes ⏱️ ডেলিভারি: প্রতিদিন 100 Likes করে, টানা ৩ দিন।</p>
+                <p>🎯 200 Likes × 3 Days ✅ সর্বমোট লাইক: 600 Likes ⏱️ ডেলিভারি: প্রতিদিন 200 Likes করে, টানা ৩ দিন।</p>
+                <p>🎯 100 Likes × 7 Days ✅ সর্বমোট লাইক: 700 Likes ⏱️ ডেলিভারি: প্রতিদিন 100 Likes করে, টানা ৭ দিন।</p>
+                <p>🎯 200 Likes × 7 Days ✅ সর্বমোট লাইক: 1,400 Likes ⏱️ ডেলিভারি: প্রতিদিন 200 Likes করে, টানা ৭ দিন।</p>
+                <p>🎯 100 Likes × 15 Days ✅ সর্বমোট লাইক: 1,500 Likes ⏱️ ডেলিভারি: প্রতিদিন 100 Likes করে, টানা ১৫ দিন।</p>
+                <p>🎯 200 Likes × 15 Days ✅ সর্বমোট লাইক: 3,000 Likes ⏱️ ডেলিভারি: প্রতিদিন 200 Likes করে, টানা ১৫ দিন।</p>
+                <p>🎯 100 Likes × 30 Days ✅ সর্বমোট লাইক: 3,000 Likes ⏱️ ডেলিভারি: প্রতিদিন 100 Likes করে, টানা ৩০ দিন।</p>
+                <p>🎯 200 Likes × 30 Days ✅ সর্বমোট লাইক: 6,000 Likes ⏱️ ডেলিভারি: প্রতিদিন 200 Likes করে, টানা ৩০ দিন।</p>
+                <p className="text-slate-400">━━━━━━━━━━━━━━━━━</p>
+
+                <p className="font-bold text-amber-600 dark:text-amber-400 pt-1">⚠️ Important Notice</p>
+                <p>অর্ডার করার সময় সঠিক Player ID (UID) প্রদান করুন। ভুল ID-এর কারণে অর্ডার সম্পন্ন না হলে কর্তৃপক্ষ দায়ী থাকবে না।</p>
+                <p>Like সার্ভিসের জন্য কোনো Game Password বা Account Login তথ্যের প্রয়োজন নেই।</p>
+
+                <div className="border-t border-slate-200 dark:border-slate-700 pt-3 mt-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <p>★ VTM TOP UP ™</p>
+                  <p>★ Your Trusted Top-Up Partner | Ⓕ</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>💎 VTM TOP UP — Diamond Top-Up Rules</p>
+                <p>📋 Rules & Conditions</p>
+                <p>
+                  ⦿ Order কমপ্লিট হওয়ার পরেও আইডিতে ডাইমন্ড না গেলে চেক করার জন্য ID
+                  Pass দিতে হবে
+                </p>
+                <p>
+                  ⦿ অর্ডার Cancel হলে কি কারণে তা Cancel হয়েছে তা অর্ডার হিস্টোরিতে
+                  দেওয়া থাকে অনুগ্রহ পূর্বক দেখে পুনরায় সঠিক তথ্য দিয়ে অর্ডার
+                  করবেন।
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       </main>

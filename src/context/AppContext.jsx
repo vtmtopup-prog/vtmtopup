@@ -600,8 +600,16 @@ export function AppProvider({ children }) {
       const match = users.find((u) => u.email?.toLowerCase() === authUser.email.toLowerCase());
       if (match) return match;
     }
+    let hash = 0;
+    const rawUid = String(authUser.uid || authUser.email || "");
+    for (let i = 0; i < rawUid.length; i++) {
+      hash = (hash * 31 + rawUid.charCodeAt(i)) >>> 0;
+    }
+    const shortId = `VTM-${String((hash % 900000) + 100000)}`;
+
     return {
       id: authUser.uid,
+      shortId,
       name: authUser.name || authUser.email?.split("@")[0] || "User",
       email: authUser.email || "",
       balance: 0,
