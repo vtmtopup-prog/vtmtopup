@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans antialiased min-h-screen text-foreground pb-20">
+      <body className="font-sans antialiased min-h-screen text-foreground">
         <Providers>
           <AuthProvider>
             <AppProvider>

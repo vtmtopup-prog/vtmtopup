@@ -59,7 +59,9 @@ export default function TopUpPage() {
 
   const isUnipin =
     slug === "unipin-voucher-bd" ||
-    String(product.category || "").toUpperCase().includes("VOUCHER");
+    String(product.category || "")
+      .toUpperCase()
+      .includes("VOUCHER");
   const formatPriceDisplay = (priceStr) => {
     if (!priceStr) return "";
     const num = priceStr.replace(/[^0-9.]/g, "");
@@ -72,7 +74,8 @@ export default function TopUpPage() {
   };
 
   const selectedPrice = getNumericPrice(
-    (product.rechargeOptions || []).find((opt) => opt.id === selectedOption)?.price,
+    (product.rechargeOptions || []).find((opt) => opt.id === selectedOption)
+      ?.price,
   );
 
   const handleCheckId = async () => {
@@ -86,17 +89,24 @@ export default function TopUpPage() {
     setPlayerName("");
 
     try {
-      const res = await fetch(`/api/ff-info?uid=${encodeURIComponent(playerId.trim())}`);
+      const res = await fetch(
+        `/api/ff-info?uid=${encodeURIComponent(playerId.trim())}`,
+      );
       const data = await res.json();
 
       if (data.status === true && data.data?.username) {
         setPlayerName(data.data.username);
       } else {
-        setApiError(data.message || "প্লেয়ার আইডি পাওয়া যায়নি বা সার্ভারে সমস্যা হয়েছে।");
+        setApiError(
+          data.message ||
+            "প্লেয়ার আইডি পাওয়া যায়নি বা সার্ভারে সমস্যা হয়েছে।",
+        );
       }
     } catch (err) {
       console.error("Player ID lookup error:", err);
-      setApiError("প্লেয়ার আইডি চেক করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+      setApiError(
+        "প্লেয়ার আইডি চেক করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      );
     } finally {
       setLoading(false);
     }
@@ -117,7 +127,9 @@ export default function TopUpPage() {
       return;
     }
 
-    const optObj = (product.rechargeOptions || []).find((o) => o.id === selectedOption);
+    const optObj = (product.rechargeOptions || []).find(
+      (o) => o.id === selectedOption,
+    );
     const unitPrice = Number(selectedPrice) || 0;
 
     setSubmittingUnipin(true);
@@ -132,7 +144,10 @@ export default function TopUpPage() {
           qty: 1,
           amount: unitPrice,
           playerId: playerId.trim(),
-          paymentMethod: selectedPayment === "wallet" ? "Wallet Balance" : "Instant Pay (Auto)",
+          paymentMethod:
+            selectedPayment === "wallet"
+              ? "Wallet Balance"
+              : "Instant Pay (Auto)",
           userId: currentUser?.id || "guest",
           userName: currentUser?.name || "Customer",
         }),
@@ -158,35 +173,6 @@ export default function TopUpPage() {
   };
   return (
     <div className="flex flex-col min-h-screen text-foreground">
-      <header className="bg-background/90 backdrop-blur-sm shadow-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="text-foreground">
-              <ChevronLeft className="w-6 h-6" />
-            </Link>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-xl font-bold text-foreground">
-                <span className="text-blue-600">VTM</span>
-                <span className="text-red-600">TopUp</span>
-              </h1>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm">
-                <Wallet className="mr-2 h-4 w-4" /> 0৳
-              </Button>
-              <Image
-                src="https://placehold.co/32x32.png"
-                alt="User"
-                width={32}
-                height={32}
-                className="rounded-full"
-                data-ai-hint="user avatar"
-              />
-            </div>
-          </div>
-        </div>
-      </header>
-
       <main className="flex-grow container mx-auto p-2 space-y-4 pb-32">
         {isUnipin && (
           <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-sm font-semibold text-center">
@@ -219,7 +205,9 @@ export default function TopUpPage() {
           <CardHeader className="pb-3 pt-4 sm:pt-5 px-4 sm:px-5">
             <CardTitle className="flex items-center justify-between">
               <div className="flex items-center">
-                <span className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}>
+                <span
+                  className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}
+                >
                   1
                 </span>
                 <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
@@ -302,7 +290,9 @@ export default function TopUpPage() {
         <Card className="bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
           <CardHeader className="pb-3 pt-4 sm:pt-5 px-4 sm:px-5">
             <CardTitle className="flex items-center">
-              <span className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}>
+              <span
+                className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}
+              >
                 2
               </span>
               <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
@@ -322,7 +312,11 @@ export default function TopUpPage() {
                     min={1}
                     max={10}
                     value={quantity}
-                    onChange={(e) => setQuantity(Math.max(1, Math.min(10, Number(e.target.value) || 1)))}
+                    onChange={(e) =>
+                      setQuantity(
+                        Math.max(1, Math.min(10, Number(e.target.value) || 1)),
+                      )
+                    }
                     className="flex-1 h-11 rounded-xl border-slate-200 dark:border-slate-800 font-bold text-sm"
                   />
                   <Button
@@ -371,14 +365,18 @@ export default function TopUpPage() {
                   className="shrink-0 rounded-xl bg-[#7132c7] hover:bg-[#5f2ab0] text-white font-medium disabled:opacity-60 transition-all flex items-center justify-center gap-2"
                 >
                   {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
-                  {loading ? "চেক করা হচ্ছে..." : "আপনার গেম আইডির নাম চেক করুন"}
+                  {loading
+                    ? "চেক করা হচ্ছে..."
+                    : "আপনার গেম আইডির নাম চেক করুন"}
                 </Button>
 
                 {/* Verification Success UI State */}
                 {playerName && (
                   <div className="mt-1.5 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-sm font-semibold flex items-center gap-2 animate-in fade-in">
                     <span>✅ প্লেয়ার নাম:</span>
-                    <span className="font-bold underline decoration-emerald-400">{playerName}</span>
+                    <span className="font-bold underline decoration-emerald-400">
+                      {playerName}
+                    </span>
                   </div>
                 )}
 
@@ -396,7 +394,9 @@ export default function TopUpPage() {
         <Card className="bg-white dark:bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
           <CardHeader className="pb-3 pt-4 sm:pt-5 px-4 sm:px-5">
             <CardTitle className="flex items-center">
-              <span className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}>
+              <span
+                className={`${isUnipin ? "bg-orange-500" : "bg-[#7132c7]"} text-white rounded-full h-7 w-7 flex items-center justify-center font-bold text-sm mr-2.5 shadow-sm shrink-0`}
+              >
                 3
               </span>
               <span className="text-slate-900 dark:text-slate-100 text-base sm:text-lg font-bold">
@@ -471,8 +471,14 @@ export default function TopUpPage() {
             <div className="font-bangla space-y-2 mt-4 text-sm text-slate-700 dark:text-slate-300">
               <div className="flex items-center gap-2">
                 <Info className="w-4 h-4 text-[#7132c7]" />
-                <span>আপনার অ্যাকাউন্ট ব্যালেন্স ৳ {Number(currentUser?.balance || 0).toFixed(2)}</span>
-                <Link href="/add-money" className="text-xs text-[#7132c7] font-bold hover:underline">
+                <span>
+                  আপনার অ্যাকাউন্ট ব্যালেন্স ৳{" "}
+                  {Number(currentUser?.balance || 0).toFixed(2)}
+                </span>
+                <Link
+                  href="/add-money"
+                  className="text-xs text-[#7132c7] font-bold hover:underline"
+                >
                   (অ্যাড মানি)
                 </Link>
               </div>
@@ -507,34 +513,49 @@ export default function TopUpPage() {
                     অর্ডার সফল হয়েছে!
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    অর্ডার আইডি: <span className="font-mono font-bold text-[#7132c7]">#{placedOrder.id}</span>
+                    অর্ডার আইডি:{" "}
+                    <span className="font-mono font-bold text-[#7132c7]">
+                      #{placedOrder.id}
+                    </span>
                   </p>
                   <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3 my-4 text-xs text-left space-y-1.5 border border-slate-100 dark:border-slate-800">
                     <div className="flex justify-between">
                       <span className="text-slate-500">আইটেম:</span>
-                      <span className="font-semibold text-slate-800 dark:text-slate-100">{placedOrder.item}</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-100">
+                        {placedOrder.item}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">Player UID:</span>
-                      <span className="font-mono font-bold text-slate-800 dark:text-slate-100">{placedOrder.uid}</span>
+                      <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
+                        {placedOrder.uid}
+                      </span>
                     </div>
                     {playerName && (
                       <div className="flex justify-between">
                         <span className="text-slate-500">প্লেয়ার নাম:</span>
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{playerName}</span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          {playerName}
+                        </span>
                       </div>
                     )}
                     <div className="flex justify-between">
                       <span className="text-slate-500">টাকার পরিমাণ:</span>
-                      <span className="font-bold text-emerald-600">৳{placedOrder.amount}</span>
+                      <span className="font-bold text-emerald-600">
+                        ৳{placedOrder.amount}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">পেমেন্ট মেথড:</span>
-                      <span className="font-semibold text-slate-800 dark:text-slate-100">{placedOrder.method}</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-100">
+                        {placedOrder.method}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">স্ট্যাটাস:</span>
-                      <span className="font-semibold text-amber-600">Pending (অ্যাডমিন ভেরিফাই করছে)</span>
+                      <span className="font-semibold text-amber-600">
+                        Pending (অ্যাডমিন ভেরিফাই করছে)
+                      </span>
                     </div>
                   </div>
                   <div className="space-y-2">

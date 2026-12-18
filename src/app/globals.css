@@ -101,7 +101,13 @@
     background-repeat: repeat;
     background-attachment: fixed;
   }
-  h1, h2, h3, h4, h5, h6, header {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  header {
     font-family: "Exo 2", sans-serif;
   }
 }
@@ -130,7 +136,7 @@
 .login-page-root {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 80px);
+  min-height: calc(100dvh - 81px);
 }
 
 /* Header */
@@ -193,7 +199,7 @@ html.dark .login-header {
 
 @media (max-width: 640px) {
   .login-main {
-    padding: 0.5rem 0.75rem 1rem;
+    padding: 0.25rem 0.75rem;
   }
 }
 
@@ -211,7 +217,10 @@ html.dark .login-header {
 }
 @media (max-width: 640px) {
   .login-card {
-    padding: 1.25rem 1.25rem 1rem;
+    padding: 1rem 1.125rem 0.875rem;
+  }
+  .login-card-header {
+    margin-bottom: 0.65rem;
   }
 }
 html.dark .login-card {
