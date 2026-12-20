@@ -147,7 +147,7 @@ export default function TopUpOnlyPage() {
 
       <SpeedDial />
 
-      <footer
+      {/* <footer
         style={{ background: "#1c2538", color: "white" }}
         className="pt-12 pb-24"
       >
@@ -195,7 +195,7 @@ export default function TopUpOnlyPage() {
             </p>
           </div>
         </div>
-      </footer>
+      </footer> */}
     </div>
   );
 }
