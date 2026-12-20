@@ -28,6 +28,7 @@ import { IoMdAddCircle } from "react-icons/io";
 import { TiClipboard } from "react-icons/ti";
 import { FaRegUser } from "react-icons/fa";
 import TeamSection from "@/components/TeamSection";
+import Footer from "@/components/ui/Footer";
 const topUpOptions = [
   {
     id: 1,
@@ -148,6 +149,7 @@ export default function TopUpOnlyPage() {
 
       <SpeedDial />
       <TeamSection />
+      <Footer />
       {/* <footer
         style={{ background: "#1c2538", color: "white" }}
         className="pt-12 pb-24"
