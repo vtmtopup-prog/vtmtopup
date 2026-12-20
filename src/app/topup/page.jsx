@@ -27,6 +27,7 @@ import { BsCartCheckFill } from "react-icons/bs";
 import { IoMdAddCircle } from "react-icons/io";
 import { TiClipboard } from "react-icons/ti";
 import { FaRegUser } from "react-icons/fa";
+import TeamSection from "@/components/TeamSection";
 const topUpOptions = [
   {
     id: 1,
@@ -146,7 +147,7 @@ export default function TopUpOnlyPage() {
       </main>
 
       <SpeedDial />
-
+      <TeamSection />
       {/* <footer
         style={{ background: "#1c2538", color: "white" }}
         className="pt-12 pb-24"
