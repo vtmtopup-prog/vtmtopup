@@ -34,8 +34,8 @@ export default function TeamSection() {
       study: "Electrical Engineering",
       isFounder: true,
       image: "/abid.jpg",
-      facebook: "https://facebook.com",
-      whatsapp: "https://whatsapp.com",
+      facebook: "https://www.facebook.com/abidujjamantanvir",
+      whatsapp: "https://wa.me/8801826454847",
     },
     {
       id: 2,
@@ -44,8 +44,8 @@ export default function TeamSection() {
       study: "Electrical Engineering",
       isFounder: false,
       image: "/alif.jpg",
-      facebook: "https://facebook.com",
-      whatsapp: "https://whatsapp.com",
+      facebook: "https://www.facebook.com/fahim.faysal.2872/",
+      whatsapp: "https://wa.me/8801826454847",
     },
     {
       id: 3,
@@ -54,8 +54,8 @@ export default function TeamSection() {
       study: "Outsourcing",
       isFounder: false,
       image: "/sagor.png",
-      facebook: "https://facebook.com",
-      whatsapp: "https://whatsapp.com",
+      facebook: "https://www.facebook.com/sagorahmad",
+      whatsapp: "https://wa.me/8801826454847",
     },
     {
       id: 4,
@@ -65,7 +65,7 @@ export default function TeamSection() {
       isFounder: false,
       image: "/sayed hasan dipto.png",
       facebook: "https://www.facebook.com/SayedHasanDipto25",
-      whatsapp: "https://whatsapp.com",
+      whatsapp: "https://wa.me/8801826454847",
     },
   ];
 
