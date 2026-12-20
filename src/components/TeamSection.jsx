@@ -45,7 +45,7 @@ export default function TeamSection() {
       isFounder: false,
       image: "/alif.jpg",
       facebook: "https://www.facebook.com/fahim.faysal.2872/",
-      whatsapp: "https://wa.me/8801826454847",
+      whatsapp: "https://wa.me/8801404743199",
     },
     {
       id: 3,
@@ -55,7 +55,7 @@ export default function TeamSection() {
       isFounder: false,
       image: "/sagor.png",
       facebook: "https://www.facebook.com/sagorahmad",
-      whatsapp: "https://wa.me/8801826454847",
+      whatsapp: "https://wa.me/01826454847",
     },
     {
       id: 4,
@@ -65,7 +65,7 @@ export default function TeamSection() {
       isFounder: false,
       image: "/sayed hasan dipto.png",
       facebook: "https://www.facebook.com/SayedHasanDipto25",
-      whatsapp: "https://wa.me/8801826454847",
+      whatsapp: "https://wa.me/8801940863413",
     },
   ];
 

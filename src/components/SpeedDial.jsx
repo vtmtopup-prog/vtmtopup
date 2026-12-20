@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Phone, X, Headphones, MessageCircle } from "lucide-react";
 
 export default function SpeedDial({
-  phoneNumber = "+8801940863413",
-  whatsappNumber = "8801940863413",
-  telegramUsername = "amrakinbosupport",
-  facebookUrl = "https://www.facebook.com/SayedHasanDipto25",
+  phoneNumber = "+8801826454847",
+  whatsappNumber = "8801826454847",
+  telegramUsername = "vtmtopup",
+  facebookUrl = "https://www.facebook.com/vtmtopup",
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
