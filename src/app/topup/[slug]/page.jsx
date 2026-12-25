@@ -153,7 +153,7 @@ export default function TopUpPage() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
+      if (!res.ok || data.status === false) {
         setErrorMsg(data.message || "অর্ডার সম্পন্ন করা যায়নি।");
         return;
       }
@@ -496,10 +496,11 @@ export default function TopUpPage() {
 
             <Button
               type="button"
+              disabled={submittingUnipin}
               onClick={handleBuyNow}
-              className="w-full mt-4 bg-[#7132c7] hover:bg-[#5f2ab0] text-white font-bold py-3 text-base shadow-sm rounded-xl"
+              className="w-full mt-4 bg-[#7132c7] hover:bg-[#5f2ab0] text-white font-bold py-3 text-base shadow-sm rounded-xl disabled:opacity-60"
             >
-              Buy Now
+              {submittingUnipin ? "প্রসেস হচ্ছে..." : "Buy Now"}
             </Button>
 
             {/* Order Confirmation Modal */}
@@ -553,8 +554,8 @@ export default function TopUpPage() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">স্ট্যাটাস:</span>
-                      <span className="font-semibold text-amber-600">
-                        Pending (অ্যাডমিন ভেরিফাই করছে)
+                      <span className="font-semibold text-emerald-600">
+                        {placedOrder.status || "Completed"}
                       </span>
                     </div>
                   </div>

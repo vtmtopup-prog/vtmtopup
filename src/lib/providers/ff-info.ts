@@ -55,7 +55,7 @@ export async function verifyFreeFireUid(uid: string): Promise<FfInfoResult> {
       method: "GET",
       headers: { Accept: "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(15000),
     });
 
     const text = await response.text();

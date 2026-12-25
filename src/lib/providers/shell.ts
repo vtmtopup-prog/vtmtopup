@@ -50,18 +50,19 @@ export async function dispatchShellTopup(params: {
   qty?: number;
   autocodeUrl: string;
 }) {
-  const cfg = await getProviderSettings("shell").catch(() => ({}));
-  const baseUrl = (cfg?.baseUrl || process.env.SHELL_API_BASE_URL || "").trim().replace(/\/$/, "");
-  const apiKey = (cfg?.apiKey || process.env.TEAMNANO_API_KEY || process.env.FF_API_KEY || "").trim();
-  const username = (cfg?.username || process.env.GARENA_USERNAME || "").trim();
-  const password = (cfg?.password || process.env.GARENA_PASSWORD || "").trim();
-  const mode: "async" | "instant" = cfg?.mode === "async" ? "async" : "instant";
+  // Read Shell credentials exclusively from server-side environment variables (locked from Admin UI)
+  const rawBase = (process.env.SHELL_API_BASE_URL || "https://api.teamnano.top/api/topup").trim().replace(/\/$/, "");
+  const apiKey = (process.env.SHELL_API_KEY || process.env.TEAMNANO_API_KEY || process.env.FF_API_KEY || "").trim();
+  const username = (process.env.GARENA_USERNAME || "").trim();
+  const password = (process.env.GARENA_PASSWORD || "").trim();
+  const mode: "async" | "instant" =
+    process.env.SHELL_API_MODE === "instant" ? "instant" : "async";
 
-  if (!baseUrl) {
+  if (!rawBase) {
     return {
       ok: false,
       deliveryStatus: "Failed" as const,
-      message: "Shell API Base URL is not configured in Top-Up API Settings.",
+      message: "Shell API Base URL is not configured on the server.",
       providerResponse: null,
     };
   }
@@ -74,7 +75,8 @@ export async function dispatchShellTopup(params: {
     };
   }
 
-  const endpoint = `${baseUrl}${mode === "async" ? "/api/topup" : "/api/topup-instant"}`;
+  const rootUrl = rawBase.replace(/\/api\/(topup-instant|topup)$/i, "");
+  const endpoint = `${rootUrl}${mode === "async" ? "/api/topup" : "/api/topup-instant"}`;
   const payload = {
     api_key: apiKey,
     orderid: params.orderId,
@@ -84,7 +86,7 @@ export async function dispatchShellTopup(params: {
     qty: Number(params.qty || 1),
     username,
     password,
-    autocode: cfg?.webhookUrl || params.autocodeUrl,
+    autocode: params.autocodeUrl,
   };
 
   try {
@@ -115,7 +117,7 @@ export async function dispatchShellTopup(params: {
       errorDetail: data?.status === "failed" ? JSON.stringify(data?.content || data?.message) : "",
     });
 
-    if (data?.status === "processing" || mode === "async") {
+    if (response.ok && data?.status === "processing") {
       return {
         ok: true,
         deliveryStatus: "Processing" as const,

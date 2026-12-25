@@ -25,7 +25,6 @@ import { Save, ShieldCheck, Activity, Loader2 } from "lucide-react";
 const EMPTY_PROVIDERS = {
   ffInfo: { endpoint: "https://api.teamnano.top/api/ff-info", apiKey: "", hasApiKey: false, enabled: true },
   ffLikes: { endpoint: "https://api.teamnano.top/api/ff-likes", apiKey: "", webhookUrl: "/api/webhooks/freefire-likes", hasApiKey: false, enabled: true },
-  shell: { baseUrl: "", apiKey: "", username: "", password: "", backend: "shell", mode: "instant", webhookUrl: "/api/webhooks/shell", hasApiKey: false, hasPassword: false, enabled: true },
   unipin: { endpoint: "https://api.teamnano.top/api/topup-instant", apiKey: "", mode: "instant", webhookUrl: "/api/webhooks/unipin", hasApiKey: false, enabled: true },
 };
 
@@ -46,7 +45,6 @@ export default function ApiSettingsPage() {
           setProviders((prev) => ({
             ffInfo: { ...prev.ffInfo, ...res.providers.ffInfo, apiKey: "" },
             ffLikes: { ...prev.ffLikes, ...res.providers.ffLikes, apiKey: "" },
-            shell: { ...prev.shell, ...res.providers.shell, apiKey: "", password: "" },
             unipin: { ...prev.unipin, ...res.providers.unipin, apiKey: "" },
           }));
         }
@@ -253,102 +251,6 @@ export default function ApiSettingsPage() {
               </Button>
               <Button size="sm" className="h-8 text-xs bg-violet-600 hover:bg-violet-700 text-white gap-1" onClick={() => saveProvider("ffLikes")} disabled={savingKey === "ffLikes"}>
                 {savingKey === "ffLikes" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-                Save
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Card 3: Shell Auto TopUp */}
-        <Card className="rounded-2xl border-zinc-200/80 dark:border-zinc-800">
-          <CardHeader className="pb-3 flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-sm font-semibold">Shell Auto TopUp API</CardTitle>
-              <CardDescription className="text-xs">BD (shell) & SG (sgshell) backends</CardDescription>
-            </div>
-            <Switch
-              checked={providers.shell.enabled}
-              onCheckedChange={(v) => updateField("shell", "enabled", v)}
-            />
-          </CardHeader>
-          <CardContent className="space-y-3 text-xs">
-            <div>
-              <Label className="text-xs">Provider Base URL (Required)</Label>
-              <Input
-                value={providers.shell.baseUrl}
-                onChange={(e) => updateField("shell", "baseUrl", e.target.value)}
-                placeholder="https://your-shell-provider-url.com"
-                className="mt-1 h-8 text-xs font-mono"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs">Default Backend</Label>
-                <Select value={providers.shell.backend} onValueChange={(v) => updateField("shell", "backend", v)}>
-                  <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="shell" className="text-xs">BD (shell)</SelectItem>
-                    <SelectItem value="sgshell" className="text-xs">SG (sgshell)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-xs">Processing Mode</Label>
-                <Select value={providers.shell.mode} onValueChange={(v) => updateField("shell", "mode", v)}>
-                  <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="instant" className="text-xs">Instant (/api/topup-instant)</SelectItem>
-                    <SelectItem value="async" className="text-xs">Async (/api/topup)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs">Garena Username</Label>
-                <Input
-                  value={providers.shell.username}
-                  onChange={(e) => updateField("shell", "username", e.target.value)}
-                  className="mt-1 h-8 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <Label className="text-xs">Garena Password</Label>
-                <Input
-                  type="password"
-                  value={providers.shell.password}
-                  onChange={(e) => updateField("shell", "password", e.target.value)}
-                  placeholder={providers.shell.hasPassword ? "••••••" : "Password"}
-                  className="mt-1 h-8 text-xs font-mono"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <Label className="text-xs">Shell API Key</Label>
-                <Input
-                  type="password"
-                  value={providers.shell.apiKey}
-                  onChange={(e) => updateField("shell", "apiKey", e.target.value)}
-                  placeholder={providers.shell.hasApiKey ? "••••••" : "API Key"}
-                  className="mt-1 h-8 text-xs font-mono"
-                />
-              </div>
-              <div>
-                <Label className="text-xs">Webhook URL</Label>
-                <Input
-                  value={providers.shell.webhookUrl}
-                  onChange={(e) => updateField("shell", "webhookUrl", e.target.value)}
-                  className="mt-1 h-8 text-xs font-mono"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={() => testConnection("shell")}>
-                <Activity className="w-3.5 h-3.5" /> Test
-              </Button>
-              <Button size="sm" className="h-8 text-xs bg-violet-600 hover:bg-violet-700 text-white gap-1" onClick={() => saveProvider("shell")} disabled={savingKey === "shell"}>
-                {savingKey === "shell" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 Save
               </Button>
             </div>

@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { ref, onValue } from "firebase/database";
+import { db, isFirebaseConfigured } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
+import { formatDateTime } from "@/lib/utils";
 import {
   ShoppingBag,
   Clock,
@@ -25,20 +29,61 @@ import { useApp } from "@/context/AppContext";
 export default function OrdersPage() {
   const [activeTab, setActiveTab] = useState("All");
   const [copiedUid, setCopiedUid] = useState(null);
+  const [rtdbOrders, setRtdbOrders] = useState([]);
   const { orders: liveOrders, currentUser } = useApp();
+  const { user } = useAuth();
 
-  // Map live orders from shared dynamic database
-  const orders = liveOrders.map((o) => ({
-    id: o.id.startsWith("#") ? o.id : `#${o.id}`,
-    date: o.time || "সম্প্রতি",
-    itemName: o.item,
-    playerUid: o.uid,
-    amount: `${o.amount} Tk`,
-    status: o.status === "Cancelled" ? "Failed" : o.status,
-    method: o.method,
-    trxId: o.trxId,
-    type: o.item?.includes("Weekly") || o.item?.includes("Monthly") ? "membership" : "diamonds",
-  }));
+  useEffect(() => {
+    if (!isFirebaseConfigured || !db) return;
+    const unsub = onValue(ref(db, "orders"), (snap) => {
+      if (!snap.exists()) {
+        setRtdbOrders([]);
+        return;
+      }
+      const val = snap.val() || {};
+      const items = Object.entries(val)
+        .map(([id, data]) => ({ id, ...data }))
+        .filter((o) => {
+          if (!user?.uid && !currentUser?.id) return true;
+          return o.userId === user?.uid || o.userId === currentUser?.id || o.userId === "guest";
+        })
+        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      setRtdbOrders(items);
+    });
+    return () => unsub();
+  }, [user?.uid, currentUser?.id]);
+
+  // Merge RTDB orders + local orders
+  const orders = useMemo(() => {
+    const merged = [...rtdbOrders, ...(liveOrders || [])];
+    const seen = new Set();
+    return merged
+      .filter((o) => {
+        if (seen.has(o.id)) return false;
+        seen.add(o.id);
+        return true;
+      })
+      .map((o) => {
+        const rawSt = String(o.status || "Pending").toLowerCase();
+        const displayStatus =
+          rawSt === "completed"
+            ? "Completed"
+            : rawSt === "cancelled" || rawSt === "failed" || rawSt === "fulfillment_failed"
+            ? "Failed"
+            : "Pending";
+        return {
+          id: String(o.id).startsWith("#") ? o.id : `#${o.id}`,
+          date: o.time || (o.createdAt ? formatDateTime(o.createdAt) : "সম্প্রতি"),
+          itemName: o.item,
+          playerUid: o.uid,
+          amount: `${o.amount} Tk`,
+          status: displayStatus,
+          method: o.method,
+          trxId: o.trxId,
+          type: o.item?.includes("Weekly") || o.item?.includes("Monthly") ? "membership" : "diamonds",
+        };
+      });
+  }, [rtdbOrders, liveOrders]);
 
   const tabs = [
     { name: "All", count: orders.length },

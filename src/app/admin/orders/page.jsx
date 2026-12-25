@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, X, Search, Loader2, Eye, Clock } from "lucide-react";
+import { Check, X, Search, Loader2, Eye, Clock, Copy } from "lucide-react";
 
 const TABS = ["All", "Pending", "Processing", "Completed", "Failed", "Cancelled", "Refunded"];
 
@@ -55,6 +55,15 @@ export default function OrdersPage() {
   const [methodFilter, setMethodFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [fulfillingId, setFulfillingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopyRequest = (o) => {
+    const text = `Order: ${o.id} | Player UID: ${o.uid || "N/A"} | Package: ${o.item} | Amount: ৳${o.amount} | Method: ${o.method || "Wallet"}`;
+    navigator.clipboard?.writeText(text);
+    setCopiedId(o.id);
+    toast({ title: "Copied", description: "Order request copied to clipboard." });
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   // Order Details Drawer / Modal
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -262,6 +271,21 @@ export default function OrdersPage() {
                     <td className="px-4 py-3 text-xs font-extrabold">{fmt(o.amount)}</td>
                     <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
                     <td className="px-4 py-3">
+                      {o.noVoucherStock ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2.5 text-xs gap-1"
+                          onClick={() => handleCopyRequest(o)}
+                        >
+                          {copiedId === o.id ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          {copiedId === o.id ? "Copied" : "Copy Request"}
+                        </Button>
+                      ) : (
                       <div className="flex items-center gap-1.5">
                         {matchesTab(o.status, "Pending") && (
                           <>
@@ -298,6 +322,7 @@ export default function OrdersPage() {
                           Details
                         </Button>
                       </div>
+                      )}
                     </td>
                   </tr>
                 ))

@@ -5,17 +5,19 @@ import { dispatchFreeFireLikes } from "@/lib/providers/ff-likes";
 import { dispatchUnipinRedeem } from "@/lib/providers/unipin";
 import { writeAuditLog } from "@/lib/admin-auth";
 
-function mapShellPackage(slug: string, packageName: string): { code: string; packageCode: string } {
+function mapShellPackage(slug: string, packageName: string): { code: string; packageCode: string; qty: number } {
   const s = slug.toLowerCase();
   const p = packageName.toLowerCase();
 
   if (s.includes("weekly-lite") || p.includes("lite")) {
-    return { code: "shell", packageCode: "lite" };
+    const qtyMatch = p.match(/(\d+)\s*x/);
+    const qty = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
+    return { code: "shell", packageCode: "lite", qty };
   }
-  if (p.includes("full")) return { code: "shell", packageCode: "lvlfull" };
+  if (p.includes("full")) return { code: "shell", packageCode: "lvlfull", qty: 1 };
   const lvlMatch = p.match(/level\s*(\d+)/);
-  if (lvlMatch) return { code: "shell", packageCode: `lvl${lvlMatch[1]}` };
-  return { code: "shell", packageCode: "lite" };
+  if (lvlMatch) return { code: "shell", packageCode: `lvl${lvlMatch[1]}`, qty: 1 };
+  return { code: "shell", packageCode: "lite", qty: 1 };
 }
 
 export async function POST(request: NextRequest) {
@@ -91,13 +93,48 @@ export async function POST(request: NextRequest) {
         for (const id of reservedIds) {
           await db.ref(`vouchers/${id}`).update({ status: "Available", updatedAt: ServerValue.TIMESTAMP });
         }
-        return NextResponse.json(
-          {
-            status: false,
-            message: `UniPin স্টক পর্যাপ্ত নেই (প্রয়োজন ${qty}, আছে ${reservedIds.length})।`,
-          },
-          { status: 409 }
+        reservedIds.length = 0;
+        reservedCodes.length = 0;
+
+        // No matching UniPin voucher in stock -> still place order as Pending for Admin
+        const pendingRef = db.ref("orders").push();
+        const pendingOrderId = pendingRef.key!;
+        await pendingRef.set({
+          type: "unipin",
+          slug,
+          item: `${productName || slug} - ${packageName}`,
+          packageName,
+          qty,
+          amount,
+          uid: playerId,
+          userId,
+          user: userName,
+          method: paymentMethod,
+          trxId: `REQ-${pendingOrderId.slice(-6).toUpperCase()}`,
+          noVoucherStock: true,
+          paymentStatus: "Pending",
+          deliveryStatus: "Pending",
+          status: "Pending",
+          createdAt: ServerValue.TIMESTAMP,
+          updatedAt: ServerValue.TIMESTAMP,
+        });
+
+        await writeAuditLog(
+          "System",
+          "auto@system",
+          "ORDER_PENDING_NO_VOUCHER",
+          `Order ${pendingOrderId} placed as Pending (no voucher stock for ${packageName})`,
+          "warning"
         );
+
+        return NextResponse.json({
+          status: true,
+          orderId: pendingOrderId,
+          providerType: "unipin",
+          deliveryStatus: "Pending",
+          noVoucherStock: true,
+          message: "অর্ডার প্লেস হয়েছে! ভাউচার স্টক না থাকায় অর্ডারটি Pending অবস্থায় আছে।",
+        });
       }
     }
 
@@ -132,13 +169,13 @@ export async function POST(request: NextRequest) {
     let nickname = "";
 
     if (providerType === "shell") {
-      const { code, packageCode } = mapShellPackage(lowerSlug, lowerPkg);
+      const mapped = mapShellPackage(lowerSlug, lowerPkg);
       const res = await dispatchShellTopup({
         orderId,
         playerId,
-        code,
-        packageCode,
-        qty,
+        code: mapped.code,
+        packageCode: mapped.packageCode,
+        qty: mapped.qty * qty,
         autocodeUrl: `${baseUrl}/api/webhooks/shell`,
       });
       ok = res.ok;

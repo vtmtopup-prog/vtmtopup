@@ -33,7 +33,6 @@ export async function GET(request: NextRequest) {
     const providers = {
       ffInfo: maskProvider(rawProviders.ffInfo),
       ffLikes: maskProvider(rawProviders.ffLikes),
-      shell: maskProvider(rawProviders.shell),
       unipin: maskProvider(rawProviders.unipin),
     };
 
@@ -71,7 +70,13 @@ export async function PATCH(request: NextRequest) {
 
     if (section === "provider") {
       const providerKey = String(body?.providerKey || "").trim();
-      if (!["ffInfo", "ffLikes", "shell", "unipin"].includes(providerKey)) {
+      if (providerKey === "shell") {
+        return NextResponse.json(
+          { status: false, message: "Shell API settings are locked on the server." },
+          { status: 403 }
+        );
+      }
+      if (!["ffInfo", "ffLikes", "unipin"].includes(providerKey)) {
         return NextResponse.json({ status: false, message: "Invalid providerKey." }, { status: 400 });
       }
 
