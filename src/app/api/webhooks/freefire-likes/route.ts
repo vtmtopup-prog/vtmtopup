@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb, ServerValue } from "@/lib/firebase-admin";
 import { recordWebhookEvent, logProviderEvent } from "@/lib/providers/logger";
 import { writeAuditLog } from "@/lib/admin-auth";
+import { refundWalletAtomic } from "@/lib/wallet";
 
 export async function POST(request: NextRequest) {
   try {
@@ -64,6 +65,21 @@ export async function POST(request: NextRequest) {
       ...(isSuccess ? { completedAt: ServerValue.TIMESTAMP, fulfilledAt: ServerValue.TIMESTAMP } : {}),
       updatedAt: ServerValue.TIMESTAMP,
     });
+
+    if (
+      deliveryStatus === "Failed" &&
+      existing.paymentStatus === "Paid" &&
+      String(existing.method || "").toLowerCase().includes("wallet") &&
+      existing.userId &&
+      existing.userId !== "guest"
+    ) {
+      await refundWalletAtomic(
+        existing.userId,
+        Number(existing.amount || 0),
+        orderId,
+        "Likes webhook reported failure"
+      );
+    }
 
     await writeAuditLog(
       "Webhook",

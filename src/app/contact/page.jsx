@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { BsCartCheckFill } from "react-icons/bs";
-import { FaRegUser } from "react-icons/fa";
+import { FaRegUser, FaTiktok, FaWhatsapp } from "react-icons/fa";
 import { IoMdAddCircle } from "react-icons/io";
 import { TbHomeFilled } from "react-icons/tb";
 import { TiClipboard } from "react-icons/ti";
@@ -53,27 +53,27 @@ export default function ContactPage() {
     {
       icon: <Phone className="w-6 h-6 text-primary" />,
       text: "আমাদের সাথে সরাসরি কথা বলতে এখানে ক্লিক করুন।",
-      href: "tel:+8801940863413",
+      href: "tel:+8801826454847",
     },
     {
-      icon: <MessengerIcon />,
-      text: "মেসেঞ্জারে লাইভ চ্যাটের জন্য এখানে ক্লিক করুন।",
-      href: "https://m.me/your-messenger-id",
+      icon: <FaTiktok className="w-6 h-6 text-primary" />,
+      text: "টিকটকে লাইভ চ্যাটের জন্য এখানে ক্লিক করুন।",
+      href: "https://tiktok.com//@vtmtopup",
     },
     {
-      icon: <WhatsAppIcon />,
+      icon: <FaWhatsapp className="w-6 h-6 text-primary" />,
       text: "হোয়াটসঅ্যাপে লাইভ চ্যাটের জন্য এখানে ক্লিক করুন।",
-      href: "https://wa.me/01940863413",
+      href: "https://wa.me/8801826454847",
     },
     {
       icon: <Send className="w-6 h-6 text-primary" />,
       text: "টেলিগ্রাম সাপোর্টে কথা বলার জন্য এখানে ক্লিক করুন।",
-      href: "https://t.me/your-telegram-id",
+      href: "https://t.me/vtmtopup",
     },
     {
       icon: <Mail className="w-6 h-6 text-primary" />,
       text: "আমাদের সাপোর্টে ইমেইল করতে এখানে ক্লিক করুন।",
-      href: "mailto:sayedhasandipto@gmail.com",
+      href: "mailto:vtmtopup@gmail.com",
     },
   ];
   return (

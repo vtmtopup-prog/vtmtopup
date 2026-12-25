@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useApp } from "@/context/AppContext";
+import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -113,6 +114,7 @@ export default function TopUpPage() {
   };
 
   const handleBuyNow = async () => {
+    if (submittingUnipin) return;
     setErrorMsg("");
     if (isUnipin) {
       setErrorMsg("UniPin Voucher সার্ভিসটি সাময়িকভাবে বন্ধ রাখা হয়েছে।");
@@ -131,24 +133,29 @@ export default function TopUpPage() {
       (o) => o.id === selectedOption,
     );
     const unitPrice = Number(selectedPrice) || 0;
+    const idempotencyKey = `${slug}_${optObj?.id || "opt"}_${playerId.trim()}_${Math.floor(Date.now() / 5000)}`;
 
     setSubmittingUnipin(true);
     try {
+      const token = auth?.currentUser ? await auth.currentUser.getIdToken() : "";
       const res = await fetch("/api/orders/instant", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           slug,
+          packageId: optObj?.id || "",
           productName: product.name,
           packageName: optObj?.name || product.name,
           qty: 1,
-          amount: unitPrice,
           playerId: playerId.trim(),
           paymentMethod:
             selectedPayment === "wallet"
               ? "Wallet Balance"
               : "Instant Pay (Auto)",
-          userId: currentUser?.id || "guest",
+          idempotencyKey,
           userName: currentUser?.name || "Customer",
         }),
       });

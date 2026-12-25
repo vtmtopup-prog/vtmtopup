@@ -2,8 +2,12 @@
 // src/app/admin/add-money/page.jsx
 // Live Deposit Verification Queue synced with user wallets and /add-money
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
+import { isFirebaseConfigured } from "@/lib/firebase";
+import { subscribeToAddMoneyRequests } from "@/lib/admin-firebase";
+import { adminFetch } from "@/lib/admin-api";
+import { useToast } from "@/hooks/use-toast";
 import PageHeader from "@/components/admin/PageHeader";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,22 +28,55 @@ function fmt(n) {
 }
 
 export default function AddMoneyPage() {
-  const { addMoneyRequests, approveAddMoney, rejectAddMoney } = useApp();
+  const { toast } = useToast();
+  const { addMoneyRequests: localReqs, approveAddMoney, rejectAddMoney } = useApp();
+  const [rtdbReqs, setRtdbReqs] = useState([]);
   const [search, setSearch] = useState("");
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
 
+  useEffect(() => {
+    if (!isFirebaseConfigured) return;
+    const unsub = subscribeToAddMoneyRequests(setRtdbReqs);
+    return () => unsub?.();
+  }, []);
+
+  const addMoneyRequests = useMemo(() => {
+    const map = new Map();
+    for (const r of localReqs || []) map.set(r.id, r);
+    for (const r of rtdbReqs || []) map.set(r.id, r);
+    return Array.from(map.values());
+  }, [localReqs, rtdbReqs]);
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return (addMoneyRequests || []).filter((r) =>
+    return addMoneyRequests.filter((r) =>
       !q || [r.id, r.user, r.trxId, r.phone, r.method].join(" ").toLowerCase().includes(q)
     );
   }, [addMoneyRequests, search]);
 
-  const pendingCount = (addMoneyRequests || []).filter((r) => r.status === "Pending").length;
+  const pendingCount = addMoneyRequests.filter((r) => r.status === "Pending").length;
 
-  const handleApprove = (req) => {
+  const handleApprove = async (req) => {
     approveAddMoney(req.id);
+    if (isFirebaseConfigured) {
+      try {
+        await adminFetch("/api/admin/add-money", {
+          method: "POST",
+          body: JSON.stringify({
+            action: "approve",
+            requestId: req.id,
+            userId: req.userId,
+            userEmail: req.userEmail || "",
+            userName: req.user || "Customer",
+            amount: Number(req.amount || 0),
+          }),
+        });
+        toast({ title: "Approved", description: `Credited ৳${req.amount} to ${req.user}'s wallet.` });
+      } catch (err) {
+        toast({ variant: "destructive", title: "RTDB Sync Error", description: err.message });
+      }
+    }
   };
 
   const openReject = (req) => {
@@ -47,9 +84,19 @@ export default function AddMoneyPage() {
     setRejectReason("Invalid TrxID");
   };
 
-  const confirmReject = () => {
+  const confirmReject = async () => {
     if (!rejectTarget) return;
     rejectAddMoney(rejectTarget.id, rejectReason || "Invalid TrxID");
+    if (isFirebaseConfigured) {
+      await adminFetch("/api/admin/add-money", {
+        method: "POST",
+        body: JSON.stringify({
+          action: "reject",
+          requestId: rejectTarget.id,
+          reason: rejectReason || "Invalid TrxID",
+        }),
+      }).catch(() => {});
+    }
     setRejectTarget(null);
   };
 

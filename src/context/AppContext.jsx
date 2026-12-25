@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
-import { ref, onValue } from "firebase/database";
+import { ref, onValue, push, set, serverTimestamp } from "firebase/database";
 import { db, isFirebaseConfigured } from "@/lib/firebase";
 import { adminFetch } from "@/lib/admin-api";
 import { useAuth } from "./AuthContext";
@@ -592,20 +592,49 @@ export function AppProvider({ children }) {
     ]);
   }, []);
 
+  const [rtdbCurrentUser, setRtdbCurrentUser] = useState(null);
+
+  // Live RTDB sync for the currently signed-in user's wallet & profile
+  useEffect(() => {
+    if (!isFirebaseConfigured || !db || !authUser?.uid) {
+      setRtdbCurrentUser(null);
+      return;
+    }
+    const unsub = onValue(ref(db, `users/${authUser.uid}`), (snap) => {
+      if (snap.exists()) {
+        setRtdbCurrentUser({ id: authUser.uid, ...snap.val() });
+      } else {
+        setRtdbCurrentUser(null);
+      }
+    });
+    return () => unsub();
+  }, [authUser?.uid]);
+
   // ─── Active Logged-In User Sync ────────────────────────────────────
   // Resolves the currently authenticated user with the dynamic database record
   const currentUser = useMemo(() => {
     if (!authUser) return null;
-    if (authUser.email) {
-      const match = users.find((u) => u.email?.toLowerCase() === authUser.email.toLowerCase());
-      if (match) return match;
-    }
-    let hash = 0;
     const rawUid = String(authUser.uid || authUser.email || "");
+    let hash = 0;
     for (let i = 0; i < rawUid.length; i++) {
       hash = (hash * 31 + rawUid.charCodeAt(i)) >>> 0;
     }
     const shortId = `VTM-${String((hash % 900000) + 100000)}`;
+
+    if (rtdbCurrentUser) {
+      return {
+        ...rtdbCurrentUser,
+        shortId: rtdbCurrentUser.shortId || shortId,
+        name: rtdbCurrentUser.name || authUser.name || authUser.email?.split("@")[0] || "User",
+        email: rtdbCurrentUser.email || authUser.email || "",
+        avatar: rtdbCurrentUser.avatar || authUser.avatar || "",
+      };
+    }
+
+    if (authUser.email) {
+      const match = users.find((u) => u.email?.toLowerCase() === authUser.email.toLowerCase());
+      if (match) return { ...match, shortId: match.shortId || shortId };
+    }
 
     return {
       id: authUser.uid,
@@ -617,7 +646,7 @@ export function AppProvider({ children }) {
       rankTier: "Bronze",
       avatar: authUser.avatar || "",
     };
-  }, [users, authUser]);
+  }, [users, authUser, rtdbCurrentUser]);
 
   // ─── Dynamic Live Leaderboard Calculation ──────────────────────────
   const leaderboard = useMemo(() => {
@@ -758,24 +787,41 @@ export function AppProvider({ children }) {
       const req = prevReqs.find((r) => r.id === requestId);
       if (!req) return prevReqs;
 
-      // Credit user's wallet balance
-      setUsers((prevUsers) =>
-        prevUsers.map((u) => {
+      // Credit user's wallet balance (upsert if Firebase user isn't in local list yet)
+      setUsers((prevUsers) => {
+        let matched = false;
+        const next = prevUsers.map((u) => {
           const isTarget =
             u.id === req.userId ||
-            u.phone === req.phone ||
-            u.name.toLowerCase().includes(req.user.toLowerCase()) ||
-            req.user.toLowerCase().includes(u.name.toLowerCase());
+            (req.userEmail && u.email?.toLowerCase() === req.userEmail.toLowerCase()) ||
+            (req.phone && u.phone === req.phone) ||
+            (req.user && u.name?.toLowerCase() === req.user.toLowerCase());
 
           if (isTarget) {
+            matched = true;
             return {
               ...u,
               balance: (u.balance || 0) + Number(req.amount),
             };
           }
           return u;
-        })
-      );
+        });
+
+        if (!matched && req.userId) {
+          next.unshift({
+            id: req.userId,
+            name: req.user || "Customer",
+            email: req.userEmail || "",
+            phone: req.phone || "",
+            balance: Number(req.amount),
+            diamonds: 0,
+            lifetimeSpend: 0,
+            rankTier: "Bronze",
+            status: "Active",
+          });
+        }
+        return next;
+      });
 
       logActivity(
         "অ্যাড মানি অনুমোদিত",
@@ -803,7 +849,8 @@ export function AppProvider({ children }) {
   const requestAddMoney = useCallback((data) => {
     const newRequest = {
       id: `AM-${Math.floor(500 + Math.random() * 500)}`,
-      userId: currentUser?.id || "USR-101",
+      userId: currentUser?.id || authUser?.uid || "USR-101",
+      userEmail: currentUser?.email || authUser?.email || "",
       user: currentUser?.name || "Player1",
       phone: currentUser?.phone || "01711-234567",
       time: "এইমাত্র",
@@ -812,9 +859,19 @@ export function AppProvider({ children }) {
     };
 
     setAddMoneyRequests((prev) => [newRequest, ...prev]);
+
+    if (isFirebaseConfigured && db) {
+      const rtdbRef = push(ref(db, "addMoneyRequests"));
+      set(rtdbRef, {
+        ...newRequest,
+        id: rtdbRef.key,
+        createdAt: serverTimestamp(),
+      }).catch((err) => console.error("[RTDB_ADD_MONEY]", err.message));
+    }
+
     logActivity("অ্যাড মানি রিকোয়েস্ট", `গ্রাহক ${newRequest.user} ৳${newRequest.amount} জমার আবেদন করেছেন`, "info");
     return newRequest;
-  }, [currentUser, logActivity]);
+  }, [currentUser, authUser, logActivity]);
 
   // ─── User Management Operations (Admin) ────────────────────────────
   /**

@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useApp } from "@/context/AppContext";
-import { LogOut, User, Gem } from "lucide-react";
+import { LogOut, User, Gem, Copy, Check } from "lucide-react";
 import Link from "next/link";
 
 function formatShortUserId(raw) {
@@ -19,6 +20,7 @@ function formatShortUserId(raw) {
 export default function ProfileCard() {
   const { user, logout } = useAuth();
   const { currentUser } = useApp();
+  const [copiedId, setCopiedId] = useState(false);
 
   // Dynamic values connected to live AppContext
   const activeUser = currentUser || user;
@@ -29,6 +31,13 @@ export default function ProfileCard() {
   const userId = formatShortUserId(
     activeUser?.shortId || activeUser?.id || activeUser?.userId || activeUser?.uid
   );
+
+  const handleCopyUserId = () => {
+    if (!userId) return;
+    navigator.clipboard?.writeText(userId);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
   const lifetimeSpend = typeof activeUser?.lifetimeSpend === "number" ? `৳${activeUser.lifetimeSpend.toLocaleString()}` : (activeUser?.lifetimeSpend ?? "৳12,500");
   const balance = typeof activeUser?.balance === "number" ? `৳${activeUser.balance.toLocaleString()}` : (activeUser?.balance ?? "৳850");
   const diamonds = typeof activeUser?.diamonds === "number" ? `${activeUser.diamonds.toLocaleString()}` : (activeUser?.diamonds ?? "4,200");
@@ -285,9 +294,20 @@ export default function ProfileCard() {
                 <span className="text-sm">💎</span>
               </span>
             </div>
-            <div className="p-3.5 sm:p-4">
-              <span className="text-[10px] font-semibold text-gray-500 tracking-wider uppercase block">
-                USER ID
+            <div
+              onClick={handleCopyUserId}
+              title="Click to copy User ID"
+              className="p-3.5 sm:p-4 cursor-pointer hover:bg-white/5 transition-colors group"
+            >
+              <span className="text-[10px] font-semibold text-gray-500 tracking-wider uppercase flex items-center justify-between">
+                <span>USER ID</span>
+                {copiedId ? (
+                  <span className="text-emerald-400 flex items-center gap-1 normal-case font-semibold">
+                    <Check className="w-3 h-3" /> Copied
+                  </span>
+                ) : (
+                  <Copy className="w-3 h-3 opacity-60 group-hover:opacity-100" />
+                )}
               </span>
               <span className="text-lg font-extrabold text-white mt-1 block tracking-tight font-mono">
                 {userId}
@@ -297,9 +317,20 @@ export default function ProfileCard() {
 
           {/* Row 3: User ID | Empty cell for layout */}
           <div className="grid grid-cols-2 divide-x divide-white/5">
-            <div className="p-3.5 sm:p-4">
-              <span className="text-[10px] font-semibold text-gray-500 tracking-wider uppercase block">
-                USER ID
+            <div
+              onClick={handleCopyUserId}
+              title="Click to copy User ID"
+              className="p-3.5 sm:p-4 cursor-pointer hover:bg-white/5 transition-colors group"
+            >
+              <span className="text-[10px] font-semibold text-gray-500 tracking-wider uppercase flex items-center justify-between">
+                <span>USER ID</span>
+                {copiedId ? (
+                  <span className="text-emerald-400 flex items-center gap-1 normal-case font-semibold">
+                    <Check className="w-3 h-3" /> Copied
+                  </span>
+                ) : (
+                  <Copy className="w-3 h-3 opacity-60 group-hover:opacity-100" />
+                )}
               </span>
               <span className="text-lg font-extrabold text-white mt-1 block tracking-tight font-mono">
                 {userId}
